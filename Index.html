@@ -1,0 +1,1231 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Interaktif: Logaritma SMA</title>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX CSS & JS untuk rendering rumus matematika -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi scrollbar & transisi halus */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .katex { font-size: 1.05em; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Notifikasi Toast (Pengganti alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header & Navigasi Utama -->
+    <header class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-blue-800 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/15 p-2.5 rounded-xl backdrop-blur-sm border border-white/20">
+                        <i data-lucide="function-square" class="w-7 h-7 text-indigo-200"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider bg-indigo-500/40 text-indigo-100 px-2.5 py-0.5 rounded-full border border-indigo-400/30">Matematika SMA</span>
+                            <span class="text-xs text-indigo-200">Fase E / Kelas X</span>
+                        </div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Eksplorasi Logaritma</h1>
+                    </div>
+                </div>
+
+                <!-- Indikator Progres Belajar -->
+                <div class="bg-indigo-950/50 rounded-xl p-3 border border-indigo-400/20 min-w-[240px]">
+                    <div class="flex justify-between items-center text-xs font-medium text-indigo-200 mb-1.5">
+                        <span>Progres Belajar</span>
+                        <span id="progress-text" class="font-bold text-white">20% (1/5 Bagian)</span>
+                    </div>
+                    <div class="w-full bg-indigo-950 rounded-full h-2 overflow-hidden">
+                        <div id="progress-bar" class="bg-gradient-to-r from-sky-400 to-indigo-400 h-2 rounded-full transition-all duration-500" style="width: 20%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigasi Tab Bertahap -->
+            <nav class="mt-4 pt-3 border-t border-white/10 overflow-x-auto pb-1">
+                <div class="flex space-x-2 min-w-max" id="nav-tabs">
+                    <button onclick="switchTab(0)" data-tab="0" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-indigo-900 shadow-sm">
+                        <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold">1</span>
+                        <span>Tujuan</span>
+                    </button>
+                    <button onclick="switchTab(1)" data-tab="1" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-indigo-100 hover:bg-white/10 transition-all">
+                        <span class="w-5 h-5 rounded-full bg-white/15 text-white flex items-center justify-center text-xs font-bold">2</span>
+                        <span>Materi Lengkap</span>
+                    </button>
+                    <button onclick="switchTab(2)" data-tab="2" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-indigo-100 hover:bg-white/10 transition-all">
+                        <span class="w-5 h-5 rounded-full bg-white/15 text-white flex items-center justify-center text-xs font-bold">3</span>
+                        <span>Contoh Soal</span>
+                    </button>
+                    <button onclick="switchTab(3)" data-tab="3" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-indigo-100 hover:bg-white/10 transition-all">
+                        <span class="w-5 h-5 rounded-full bg-white/15 text-white flex items-center justify-center text-xs font-bold">4</span>
+                        <span>Latihan (15 Soal)</span>
+                    </button>
+                    <button onclick="switchTab(4)" data-tab="4" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-indigo-100 hover:bg-white/10 transition-all">
+                        <span class="w-5 h-5 rounded-full bg-white/15 text-white flex items-center justify-center text-xs font-bold">5</span>
+                        <span>Refleksi</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+
+        <!-- BAGIAN 1: TUJUAN PEMBELAJARAN -->
+        <section id="section-0" class="tab-section fade-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-50 to-blue-50 p-6 sm:p-8 border-b border-indigo-100">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold mb-3">
+                        <i data-lucide="target" class="w-4 h-4"></i>
+                        <span>Bagian 1 dari 5</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Tujuan Pembelajaran</h2>
+                    <p class="text-slate-600 mt-2 max-w-2xl leading-relaxed">
+                        Selamat datang! Sebelum memulai petualangan memahami logaritma, mari kenali kompetensi dan target belajar yang akan kamu capai setelah menyelesaikan seluruh rangkaian modul ini.
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Poin 1 -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-indigo-300 hover:bg-indigo-50/30 transition-all flex gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 font-bold text-lg shadow-sm">
+                                1
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">Konsep Dasar & Invers Eksponen</h3>
+                                <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                                    Menjelaskan konsep dasar logaritma sebagai operasi invers (kebalikan) dari bentuk perpangkatan (eksponen) secara tepat.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Poin 2 -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-indigo-300 hover:bg-indigo-50/30 transition-all flex gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 font-bold text-lg shadow-sm">
+                                2
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">Syarat Basis & Numerus</h3>
+                                <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                                    Mengidentifikasi dan menerapkan syarat terdefinisinya basis ($a > 0, a \neq 1$) dan numerus ($b > 0$) pada berbagai bentuk logaritma.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Poin 3 -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-indigo-300 hover:bg-indigo-50/30 transition-all flex gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 font-bold text-lg shadow-sm">
+                                3
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">Manipulasi Sifat-Sifat Logaritma</h3>
+                                <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                                    Menggunakan 10 sifat utama logaritma untuk menyederhanakan dan menentukan nilai bentuk aljabar logaritma yang kompleks.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Poin 4 -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/70 hover:border-indigo-300 hover:bg-indigo-50/30 transition-all flex gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 font-bold text-lg shadow-sm">
+                                4
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">Persamaan, Pertidaksamaan & Aplikasi</h3>
+                                <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                                    Menyelesaikan persamaan dan pertidaksamaan logaritma sederhana serta menerapkannya dalam masalah kontekstual (seperti pertumbuhan).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panduan Singkat Penggunaan -->
+                    <div class="mt-8 p-5 rounded-2xl bg-amber-50/80 border border-amber-200/80 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                        <div class="p-2.5 bg-amber-100 text-amber-700 rounded-xl shrink-0">
+                            <i data-lucide="lightbulb" class="w-6 h-6"></i>
+                        </div>
+                        <div class="text-sm text-amber-900">
+                            <p class="font-semibold">Tips Belajar Efektif:</p>
+                            <p class="mt-0.5 text-amber-800">Pelajari materi secara berurutan, gunakan simulator logaritma untuk bereksperimen dengan angka, kerjakan contoh soal secara mandiri sebelum membuka pembahasan, lalu uji kemampuanmu di 15 soal latihan!</p>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Navigasi Bawah -->
+                    <div class="mt-8 pt-6 border-t border-slate-100 flex justify-end">
+                        <button onclick="switchTab(1)" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition-all">
+                            <span>Mulai Pelajari Materi</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN 2: MATERI LENGKAP & SIMULATOR -->
+        <section id="section-1" class="tab-section hidden fade-in">
+            <div class="space-y-6">
+                <!-- Header Materi -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold mb-3">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>Bagian 2 dari 5</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Materi Lengkap Logaritma</h2>
+                    <p class="text-slate-600 mt-2">Klik setiap kartu topik di bawah ini untuk membuka penjelasan mendalam beserta simulator interaktifnya.</p>
+                </div>
+
+                <!-- Accordion 1: Definisi & Syarat -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <button onclick="toggleAccordion('mat-1')" class="w-full px-6 py-5 text-left flex items-center justify-between bg-white hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm">A</span>
+                            <h3 class="text-lg font-bold text-slate-900">Definisi Logaritma & Syarat Terdefinisi</h3>
+                        </div>
+                        <i data-lucide="chevron-down" id="icon-mat-1" class="w-5 h-5 text-slate-500 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div id="mat-1" class="px-6 pb-6 pt-2 border-t border-slate-100">
+                        <p class="text-slate-700 leading-relaxed">
+                            <strong>Logaritma</strong> adalah operasi matematika yang merupakan kebalikan (invers) dari pemangkatan (eksponen). Jika diketahui perpangkatan $a^c = b$, maka mencari nilai pangkat $c$ dinyatakan dalam bentuk logaritma:
+                        </p>
+                        
+                        <div class="my-5 p-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-center shadow-md">
+                            <div class="text-xl sm:text-2xl font-bold tracking-wide">
+                                $$a^c = b \iff {}^a\log b = c$$
+                            </div>
+                            <p class="text-indigo-100 text-xs sm:text-sm mt-2">Dibaca: "Logaritma $b$ dengan basis $a$ sama dengan $c$"</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                            <div class="p-4 rounded-xl bg-blue-50 border border-blue-100">
+                                <span class="text-xs font-bold uppercase text-blue-700">1. Basis ($a$)</span>
+                                <p class="font-semibold text-slate-900 mt-1">Bilangan Pokok</p>
+                                <p class="text-sm text-slate-600 mt-1">Syarat mutlak: <strong>$a > 0$</strong> dan <strong>$a \neq 1$</strong>.</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100">
+                                <span class="text-xs font-bold uppercase text-indigo-700">2. Numerus ($b$)</span>
+                                <p class="font-semibold text-slate-900 mt-1">Bilangan yang Dilogaritmakan</p>
+                                <p class="text-sm text-slate-600 mt-1">Syarat mutlak: <strong>$b > 0$</strong> (harus selalu positif).</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-100 border border-slate-200">
+                                <span class="text-xs font-bold uppercase text-slate-700">3. Hasil ($c$)</span>
+                                <p class="font-semibold text-slate-900 mt-1">Nilai Logaritma / Pangkat</p>
+                                <p class="text-sm text-slate-600 mt-1">Dapat berupa bilangan real positif, nol, maupun negatif.</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700">
+                            <strong>Catatan Notasi:</strong> Apabila basis logaritma bernilai $10$, angka basis umumnya tidak dituliskan. Contoh: $^{10}\log 100$ cukup ditulis $\log 100 = 2$.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion 2: 10 Sifat Logaritma + Simulator -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <button onclick="toggleAccordion('mat-2')" class="w-full px-6 py-5 text-left flex items-center justify-between bg-white hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm">B</span>
+                            <h3 class="text-lg font-bold text-slate-900">10 Sifat-Sifat Utama Logaritma & Simulator</h3>
+                        </div>
+                        <i data-lucide="chevron-down" id="icon-mat-2" class="w-5 h-5 text-slate-500 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div id="mat-2" class="px-6 pb-6 pt-2 border-t border-slate-100">
+                        <p class="text-sm text-slate-600 mb-4">
+                            Untuk $a > 0, a \neq 1, b > 0, c > 0, m > 0, m \neq 1$, berlaku sifat-sifat berikut:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Sifat 1</span>
+                                <span class="font-medium text-slate-900">$^a\log a = 1$</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Sifat 2</span>
+                                <span class="font-medium text-slate-900">$^a\log 1 = 0$</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Sifat 3</span>
+                                <span class="font-medium text-slate-900">$^a\log a^n = n$</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Sifat 4</span>
+                                <span class="font-medium text-slate-900">$^a\log (b \times c) = {}^a\log b + {}^a\log c$</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Sifat 5</span>
+                                <span class="font-medium text-slate-900">$^a\log \left(\frac{b}{c}\right) = {}^a\log b - {}^a\log c$</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Sifat 6</span>
+                                <span class="font-medium text-slate-900">$^a\log b^n = n \cdot {}^a\log b$</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Sifat 7</span>
+                                <span class="font-medium text-slate-900">$^{a^m}\log b^n = \frac{n}{m} \cdot {}^a\log b$</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Sifat 8</span>
+                                <span class="font-medium text-slate-900">$^a\log b = \frac{^m\log b}{^m\log a} = \frac{1}{^b\log a}$</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Sifat 9</span>
+                                <span class="font-medium text-slate-900">$^a\log b \times {}^b\log c = {}^a\log c$</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Sifat 10</span>
+                                <span class="font-medium text-slate-900">$a^{^a\log b} = b$</span>
+                            </div>
+                        </div>
+
+                        <!-- SIMULATOR KALKULATOR LOGARITMA INTERAKTIF -->
+                        <div class="mt-7 p-5 sm:p-6 rounded-2xl bg-indigo-950 text-white shadow-inner">
+                            <div class="flex items-center gap-2.5 mb-3">
+                                <div class="p-2 rounded-lg bg-indigo-500/30 text-indigo-200">
+                                    <i data-lucide="calculator" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-base">Simulator Uji Sifat Logaritma</h4>
+                                    <p class="text-xs text-indigo-200">Masukkan nilai basis ($a$) dan numerus ($b$ & $c$) untuk melihat pembuktian sifat secara langsung!</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-indigo-200 mb-1">Basis ($a > 0, a \neq 1$)</label>
+                                    <input type="number" id="sim-a" value="2" step="any" oninput="updateSimulator()" class="w-full px-3.5 py-2 rounded-xl bg-indigo-900/80 border border-indigo-700 text-white font-semibold focus:outline-none focus:ring-2 focus:ring-sky-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-indigo-200 mb-1">Numerus 1 ($b > 0$)</label>
+                                    <input type="number" id="sim-b" value="8" step="any" oninput="updateSimulator()" class="w-full px-3.5 py-2 rounded-xl bg-indigo-900/80 border border-indigo-700 text-white font-semibold focus:outline-none focus:ring-2 focus:ring-sky-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-indigo-200 mb-1">Numerus 2 ($c > 0$)</label>
+                                    <input type="number" id="sim-c" value="4" step="any" oninput="updateSimulator()" class="w-full px-3.5 py-2 rounded-xl bg-indigo-900/80 border border-indigo-700 text-white font-semibold focus:outline-none focus:ring-2 focus:ring-sky-400">
+                                </div>
+                            </div>
+
+                            <div id="sim-output" class="mt-4 p-4 rounded-xl bg-indigo-900/60 border border-indigo-700/70 text-sm space-y-2">
+                                <!-- Diisi secara dinamis oleh JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion 3: Persamaan & Pertidaksamaan -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <button onclick="toggleAccordion('mat-3')" class="w-full px-6 py-5 text-left flex items-center justify-between bg-white hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm">C</span>
+                            <h3 class="text-lg font-bold text-slate-900">Persamaan & Pertidaksamaan Logaritma</h3>
+                        </div>
+                        <i data-lucide="chevron-down" id="icon-mat-3" class="w-5 h-5 text-slate-500 transition-transform duration-200 rotate-180"></i>
+                    </button>
+                    <div id="mat-3" class="px-6 pb-6 pt-2 border-t border-slate-100 space-y-4">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <h4 class="font-bold text-indigo-900">1. Persamaan Logaritma</h4>
+                            <p class="text-sm text-slate-700 mt-1">
+                                Jika $^a\log f(x) = {}^a\log g(x)$ dengan $a > 0, a \neq 1$, maka berlaku:
+                            </p>
+                            <div class="my-2 px-4 py-2 bg-white rounded-lg border border-slate-200 inline-block font-semibold text-indigo-700">
+                                $f(x) = g(x)$
+                            </div>
+                            <p class="text-xs text-rose-600 font-medium mt-1">
+                                *Wajib melakukan uji syarat numerus: nilai $x$ yang diperoleh harus membuat $f(x) > 0$ dan $g(x) > 0$.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <h4 class="font-bold text-indigo-900">2. Pertidaksamaan Logaritma</h4>
+                            <p class="text-sm text-slate-700 mt-1">
+                                Penyelesaian pertidaksamaan $^a\log f(x) > {}^a\log g(x)$ sangat bergantung pada nilai basis $a$:
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                                    <span class="text-xs font-bold text-emerald-800 uppercase">Kasus 1: Basis $a > 1$ (Fungsi Naik)</span>
+                                    <p class="text-sm text-slate-800 mt-1 font-medium">Tanda pertidaksamaan <strong>TETAP</strong>:</p>
+                                    <p class="text-sm text-emerald-900 font-bold mt-1">$^a\log f(x) > {}^a\log g(x) \implies f(x) > g(x)$</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                                    <span class="text-xs font-bold text-amber-800 uppercase">Kasus 2: Basis $0 < a < 1$ (Fungsi Turun)</span>
+                                    <p class="text-sm text-slate-800 mt-1 font-medium">Tanda pertidaksamaan <strong>DIBALIK</strong>:</p>
+                                    <p class="text-sm text-amber-900 font-bold mt-1">$^a\log f(x) > {}^a\log g(x) \implies f(x) < g(x)$</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-rose-600 font-medium mt-2.5">
+                                *Himpunan penyelesaian akhir adalah irisan dari hasil pertidaksamaan dengan syarat numerus ($f(x) > 0$ dan $g(x) > 0$).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="switchTab(0)" class="inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-700 font-semibold px-5 py-2.5 rounded-xl border border-slate-300 transition-all">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Tujuan</span>
+                    </button>
+                    <button onclick="switchTab(2)" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition-all">
+                        <span>Lanjut ke Contoh Soal</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN 3: CONTOH SOAL & PEMBAHASAN -->
+        <section id="section-2" class="tab-section hidden fade-in">
+            <div class="space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold mb-3">
+                        <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                        <span>Bagian 3 dari 5</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Contoh Soal & Pembahasan</h2>
+                    <p class="text-slate-600 mt-2">
+                        Cobalah kerjakan 5 contoh soal variasi berikut di kertas coretanmu terlebih dahulu, lalu klik tombol <strong>"Lihat Pembahasan"</strong> untuk mencocokkan langkah penyelesaianmu.
+                    </p>
+                </div>
+
+                <div id="examples-container" class="space-y-4">
+                    <!-- Di-render lewat JS agar bersih & rapi -->
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="switchTab(1)" class="inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-700 font-semibold px-5 py-2.5 rounded-xl border border-slate-300 transition-all">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Materi Lengkap</span>
+                    </button>
+                    <button onclick="switchTab(3)" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition-all">
+                        <span>Mulai Latihan 15 Soal</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN 4: LATIHAN SOAL INTERAKTIF (15 SOAL) -->
+        <section id="section-3" class="tab-section hidden fade-in">
+            <div class="space-y-6">
+                <!-- Header & Skor Live -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold mb-2">
+                            <i data-lucide="award" class="w-4 h-4"></i>
+                            <span>Bagian 4 dari 5</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Latihan Soal Interaktif</h2>
+                        <p class="text-slate-600 text-sm mt-1">Pilih salah satu opsi jawaban (A–E) pada masing-masing dari 15 soal. Pembahasan akan langsung muncul!</p>
+                    </div>
+
+                    <div class="flex items-center gap-3 bg-indigo-50 border border-indigo-200 px-4 py-3 rounded-2xl shrink-0">
+                        <div>
+                            <div class="text-xs text-indigo-700 font-semibold">Terjawab: <span id="quiz-answered">0</span>/15</div>
+                            <div class="text-lg font-extrabold text-indigo-950">Skor: <span id="quiz-score">0</span></div>
+                        </div>
+                        <button onclick="resetQuiz()" title="Ulangi Latihan" class="p-2.5 rounded-xl bg-white text-indigo-600 hover:bg-indigo-600 hover:text-white border border-indigo-200 transition-all shadow-sm">
+                            <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kartu Rekap Skor Akhir (Muncul saat 15 soal selesai) -->
+                <div id="quiz-summary-card" class="hidden bg-gradient-to-br from-indigo-900 to-blue-800 text-white rounded-2xl p-6 sm:p-8 shadow-lg">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                        <div>
+                            <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider">Hasil Akhir Latihan</span>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold mt-2" id="summary-predicate">Luar Biasa!</h3>
+                            <p class="text-indigo-100 text-sm mt-1" id="summary-detail">Kamu berhasil menjawab benar 0 dari 15 soal.</p>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-24 h-24 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex flex-col items-center justify-center">
+                                <span class="text-xs text-indigo-200">Nilai Akhir</span>
+                                <span class="text-3xl font-extrabold" id="summary-final-score">0</span>
+                            </div>
+                            <button onclick="resetQuiz()" class="px-5 py-3 rounded-xl bg-white text-indigo-900 font-bold text-sm hover:bg-indigo-50 transition-all shadow-sm">
+                                Ulangi Latihan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daftar 15 Soal -->
+                <div id="quiz-container" class="space-y-6">
+                    <!-- Di-render lewat JS -->
+                </div>
+
+                <!-- Navigasi Bawah -->
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="switchTab(2)" class="inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-700 font-semibold px-5 py-2.5 rounded-xl border border-slate-300 transition-all">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Contoh Soal</span>
+                    </button>
+                    <button onclick="switchTab(4)" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition-all">
+                        <span>Lanjut ke Refleksi Akhir</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN 5: REFLEKSI AKHIR -->
+        <section id="section-4" class="tab-section hidden fade-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-50 to-blue-50 p-6 sm:p-8 border-b border-indigo-100">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold mb-3">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>Bagian 5 dari 5</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Refleksi Akhir Pembelajaran</h2>
+                    <p class="text-slate-600 mt-2">
+                        Evaluasi pemahaman dirimu setelah mempelajari materi dan mengerjakan latihan logaritma. Hasil refleksi ini dapat disalin atau diunduh untuk dikumpulkan kepada guru.
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Identitas Siswa -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="ref-nama" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap Siswa</label>
+                            <input type="text" id="ref-nama" placeholder="Contoh: Budi Santoso" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                        </div>
+                        <div>
+                            <label for="ref-kelas" class="block text-sm font-semibold text-slate-700 mb-1.5">Kelas / Absen</label>
+                            <input type="text" id="ref-kelas" placeholder="Contoh: X IPA 2 / 08" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Skala Pemahaman 1-5 -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-5">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">Cek Pemahaman Diri (Skala 1 – 5)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">1 = Sangat belum paham &bull; 3 = Cukup paham &bull; 5 = Sangat paham & siap membantu teman</p>
+                        </div>
+
+                        <!-- Indikator 1 -->
+                        <div>
+                            <p class="text-sm font-medium text-slate-800 mb-2.5">1. Seberapa paham kamu mengenai hubungan antara perpangkatan (eksponen) dan logaritma beserta syaratnya?</p>
+                            <div class="flex flex-wrap gap-2" id="scale-1">
+                                <button type="button" onclick="selectScale(1, 1)" class="scale-btn-1 w-11 h-11 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 hover:border-indigo-500 transition-all">1</button>
+                                <button type="button" onclick="selectScale(1, 2)" class="scale-btn-1 w-11 h-11 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 hover:border-indigo-500 transition-all">2</button>
+                                <button type="button" onclick="selectScale(1, 3)" class="scale-btn-1 w-11 h-11 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 hover:border-indigo-500 transition-all">3</button>
+                                <button type="button" onclick="selectScale(1, 4)" class="scale-btn-1 w-11 h-11 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 hover:border-indigo-500 transition-all">4</button>
+                                <button type="button" onclick="selectScale(1, 5)" class="scale-btn-1 w-11 h-11 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 hover:border-indigo-500 transition-all">5</button>
+                            </div>
+                        </div>
+
+                        <!-- Indikator 2 -->
+                        <div>
+                            <p class="text-sm font-medium text-slate-800 mb-2.5">2. Seberapa yakin kamu dalam menerapkan sifat-sifat logaritma untuk menyederhanakan soal dan menyelesaikan persamaan?</p>
+                            <div class="flex flex-wrap gap-2" id="scale-2">
+                                <button type="button" onclick="selectScale(2, 1)" class="scale-btn-2 w-11 h-11 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 hover:border-indigo-500 transition-all">1</button>
+                                <button type="button" onclick="selectScale(2, 2)" class="scale-btn-2 w-11 h-11 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 hover:border-indigo-500 transition-all">2</button>
+                                <button type="button" onclick="selectScale(2, 3)" class="scale-btn-2 w-11 h-11 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 hover:border-indigo-500 transition-all">3</button>
+                                <button type="button" onclick="selectScale(2, 4)" class="scale-btn-2 w-11 h-11 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 hover:border-indigo-500 transition-all">4</button>
+                                <button type="button" onclick="selectScale(2, 5)" class="scale-btn-2 w-11 h-11 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 hover:border-indigo-500 transition-all">5</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3 Pertanyaan Refleksi Isian Singkat -->
+                    <div class="space-y-4">
+                        <div>
+                            <label for="ref-q1" class="block text-sm font-semibold text-slate-800 mb-1.5">1. Konsep atau sifat logaritma mana yang paling mudah kamu kuasai hari ini?</label>
+                            <textarea id="ref-q1" rows="2" placeholder="Tuliskan jawabanmu di sini..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label for="ref-q2" class="block text-sm font-semibold text-slate-800 mb-1.5">2. Bagian mana yang menurutmu paling menantang dan masih perlu latihan tambahan?</label>
+                            <textarea id="ref-q2" rows="2" placeholder="Tuliskan bagian yang masih membingungkan..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label for="ref-q3" class="block text-sm font-semibold text-slate-800 mb-1.5">3. Tuliskan satu kesimpulan penting yang kamu dapatkan setelah menyelesaikan seluruh materi ini!</label>
+                            <textarea id="ref-q3" rows="2" placeholder="Kesimpulan belajarmu..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi Ekspor -->
+                    <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-3 justify-between items-center">
+                        <button onclick="switchTab(3)" class="w-full sm:w-auto inline-flex justify-center items-center gap-2 bg-white hover:bg-slate-100 text-slate-700 font-semibold px-5 py-2.5 rounded-xl border border-slate-300 transition-all">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span>Kembali ke Latihan</span>
+                        </button>
+
+                        <div class="w-full sm:w-auto flex flex-col sm:flex-row gap-3">
+                            <button onclick="copyReflection()" class="inline-flex justify-center items-center gap-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-semibold px-5 py-3 rounded-xl transition-all">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                <span>Salin Hasil Refleksi</span>
+                            </button>
+                            <button onclick="downloadReflection()" class="inline-flex justify-center items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition-all">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Unduh Laporan (.txt)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Media Pembelajaran Interaktif Matematika SMA &bull; Materi Logaritma</p>
+            <p>Siap dipublikasikan di GitHub Pages</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIKA APLIKASI -->
+    <script>
+        // ==========================================
+        // 1. DATA CONTOH SOAL (5 SOAL)
+        // ==========================================
+        const examplesData = [
+            {
+                badge: "Definisi Dasar",
+                question: "Tentukan nilai dari $^2\\log 32 + {}^3\\log \\frac{1}{27} - {}^5\\log 1$.",
+                steps: [
+                    "Ubah setiap numerus menjadi bentuk bilangan berpangkat sesuai basisnya:",
+                    "$32 = 2^5$, $\\frac{1}{27} = 3^{-3}$, dan ingat sifat $^a\\log 1 = 0$.",
+                    "$^2\\log 2^5 + {}^3\\log 3^{-3} - 0 = 5 + (-3) - 0 = 2$."
+                ]
+            },
+            {
+                badge: "Sifat Perkalian & Pembagian",
+                question: "Sederhanakan dan tentukan nilai dari $^2\\log 24 + {}^2\\log 6 - {}^2\\log 9$.",
+                steps: [
+                    "Karena ketiga suku memiliki basis yang sama (basis $2$), gunakan sifat penjumlahan menjadi perkalian dan pengurangan menjadi pembagian:",
+                    "$^2\\log \\left(\\frac{24 \\times 6}{9}\\right) = {}^2\\log \\left(\\frac{144}{9}\\right)$",
+                    "$= {}^2\\log 16 = {}^2\\log 2^4 = 4$."
+                ]
+            },
+            {
+                badge: "Sifat Berantai & Pangkat",
+                question: "Hitunglah nilai dari $^2\\log 25 \\times {}^5\\log 9 \\times {}^3\\log 8$.",
+                steps: [
+                    "Ubah masing-masing numerus ke bentuk pangkat sederhana:",
+                    "$^2\\log 5^2 \\times {}^5\\log 3^2 \\times {}^3\\log 2^3$",
+                    "Gunakan sifat $^a\\log b^n = n \\cdot {}^a\\log b$ untuk memindahkan pangkat ke depan:",
+                    "$= (2 \\cdot {}^2\\log 5) \\times (2 \\cdot {}^5\\log 3) \\times (3 \\cdot {}^3\\log 2)$",
+                    "$= (2 \\times 2 \\times 3) \\cdot ({}^2\\log 5 \\times {}^5\\log 3 \\times {}^3\\log 2)$",
+                    "Dengan sifat berantai $^a\\log b \\times {}^b\\log c = {}^a\\log c$, diperoleh: $12 \\cdot ({}^2\\log 2) = 12 \\times 1 = 12$."
+                ]
+            },
+            {
+                badge: "Mengubah Basis Logaritma",
+                question: "Diketahui $^2\\log 3 = p$ dan $^3\\log 5 = q$. Nyatakan bentuk $^6\\log 15$ dalam variabel $p$ dan $q$.",
+                steps: [
+                    "Pilih angka yang paling sering muncul pada informasi soal sebagai basis baru, yaitu angka $3$:",
+                    "$^6\\log 15 = \\frac{^3\\log 15}{^3\\log 6} = \\frac{^3\\log (3 \\times 5)}{^3\\log (3 \\times 2)} = \\frac{^3\\log 3 + {}^3\\log 5}{^3\\log 3 + {}^3\\log 2}$",
+                    "Diketahui $^2\\log 3 = p$, maka berdasarkan sifat invers basis $^3\\log 2 = \\frac{1}{p}$.",
+                    "Substitusikan nilai-nilai yang diketahui: $\\frac{1 + q}{1 + \\frac{1}{p}} = \\frac{1 + q}{\\frac{p + 1}{p}} = \\frac{p(1 + q)}{p + 1}$."
+                ]
+            },
+            {
+                badge: "Persamaan Logaritma",
+                question: "Tentukan himpunan penyelesaian dari persamaan $^3\\log (2x - 1) = 2$.",
+                steps: [
+                    "Ubah ruas kanan (angka $2$) menjadi bentuk logaritma dengan basis $3$:",
+                    "$^3\\log (2x - 1) = {}^3\\log 3^2 \\implies {}^3\\log (2x - 1) = {}^3\\log 9$",
+                    "Samakan kedua numerus: $2x - 1 = 9 \\implies 2x = 10 \\implies x = 5$.",
+                    "Uji syarat numerus ($2x - 1 > 0$): untuk $x = 5$, diperoleh $2(5) - 1 = 9 > 0$ (Memenuhi).",
+                    "Jadi, himpunan penyelesaiannya adalah $HP = \\{5\\}$."
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. DATA 15 SOAL LATIHAN PILIHAN GANDA (A-E)
+        // ==========================================
+        const quizData = [
+            {
+                level: "Mudah • Eksponen ke Logaritma",
+                question: "Bentuk logaritma dari persamaan eksponen $4^{-3} = \\frac{1}{64}$ adalah ...",
+                options: [
+                    "$^4\\log (-3) = \\frac{1}{64}$",
+                    "$^{-3}\\log 4 = \\frac{1}{64}$",
+                    "$^4\\log \\frac{1}{64} = -3$",
+                    "$^{\\frac{1}{64}}\\log 4 = -3$",
+                    "$^3\\log 64 = -4$"
+                ],
+                answer: 2,
+                explanation: "Berdasarkan definisi $a^c = b \\iff {}^a\\log b = c$, dengan basis $a = 4$, numerus $b = \\frac{1}{64}$, dan pangkat $c = -3$, maka bentuk logaritmanya adalah $^4\\log \\frac{1}{64} = -3$."
+            },
+            {
+                level: "Mudah • Operasi Dasar",
+                question: "Nilai dari $^3\\log 81 - {}^2\\log 16 + {}^7\\log 7$ adalah ...",
+                options: ["$0$", "$1$", "$2$", "$3$", "$4$"],
+                answer: 1,
+                explanation: "$^3\\log 3^4 - {}^2\\log 2^4 + 1 = 4 - 4 + 1 = 1$."
+            },
+            {
+                level: "Mudah • Sifat Perkalian & Pembagian",
+                question: "Hasil dari $^2\\log 48 + {}^2\\log 3 - {}^2\\log 9$ adalah ...",
+                options: ["$2$", "$3$", "$4$", "$5$", "$6$"],
+                answer: 2,
+                explanation: "$^2\\log \\left(\\frac{48 \\times 3}{9}\\right) = {}^2\\log \\left(\\frac{144}{9}\\right) = {}^2\\log 16 = {}^2\\log 2^4 = 4$."
+            },
+            {
+                level: "Mudah • Bentuk Akar",
+                question: "Nilai dari $^5\\log \\sqrt{125}$ adalah ...",
+                options: ["$\\frac{1}{3}$", "$\\frac{2}{3}$", "$\\frac{3}{2}$", "$2$", "$3$"],
+                answer: 2,
+                explanation: "$\\sqrt{125} = \\sqrt{5^3} = 5^{\\frac{3}{2}}$. Maka $^5\\log 5^{\\frac{3}{2}} = \\frac{3}{2}$."
+            },
+            {
+                level: "Sedang • Pangkat Basis & Numerus",
+                question: "Nilai dari $^{27}\\log 9 + {}^4\\log \\frac{1}{8}$ adalah ...",
+                options: ["$-\\frac{5}{6}$", "$-\\frac{1}{6}$", "$\\frac{1}{6}$", "$\\frac{5}{6}$", "$\\frac{13}{6}$"],
+                answer: 0,
+                explanation: "Gunakan sifat $^{a^m}\\log b^n = \\frac{n}{m} \\cdot {}^a\\log b$: $^{3^3}\\log 3^2 + {}^{2^2}\\log 2^{-3} = \\frac{2}{3} + \\left(-\\frac{3}{2}\\right) = \\frac{4 - 9}{6} = -\\frac{5}{6}$."
+            },
+            {
+                level: "Sedang • Sifat Berantai",
+                question: "Nilai dari $^3\\log 5 \\times {}^5\\log 7 \\times {}^7\\log 27$ adalah ...",
+                options: ["$1$", "$2$", "$3$", "$5$", "$9$"],
+                answer: 2,
+                explanation: "Dengan sifat berantai $^a\\log b \\times {}^b\\log c = {}^a\\log c$, diperoleh $^3\\log 27 = {}^3\\log 3^3 = 3$."
+            },
+            {
+                level: "Sedang • Pangkat Logaritma",
+                question: "Hasil dari $3^{^3\\log 7} + 2^{^4\\log 25}$ adalah ...",
+                options: ["$12$", "$17$", "$24$", "$32$", "$46$"],
+                answer: 0,
+                explanation: "Gunakan sifat $a^{^a\\log b} = b$. Untuk suku kedua: $^4\\log 25 = {}^{2^2}\\log 5^2 = \\frac{2}{2} \\cdot {}^2\\log 5 = {}^2\\log 5$. Sehingga $3^{^3\\log 7} + 2^{^2\\log 5} = 7 + 5 = 12$."
+            },
+            {
+                level: "Sedang • Pendekatan Desimal",
+                question: "Jika $\\log 2 = 0,301$ dan $\\log 3 = 0,477$, maka nilai dari $\\log 18$ adalah ...",
+                options: ["$0,778$", "$1,079$", "$1,255$", "$1,431$", "$1,732$"],
+                answer: 2,
+                explanation: "$\\log 18 = \\log (2 \\times 3^2) = \\log 2 + 2 \\cdot \\log 3 = 0,301 + 2(0,477) = 0,301 + 0,954 = 1,255$."
+            },
+            {
+                level: "Sedang • Bentuk Aljabar",
+                question: "Diketahui $^2\\log 3 = a$. Nilai dari $^8\\log 27$ adalah ...",
+                options: ["$a$", "$2a$", "$3a$", "$\\frac{a}{3}$", "$\\frac{3}{a}$"],
+                answer: 0,
+                explanation: "$^8\\log 27 = {}^{2^3}\\log 3^3 = \\frac{3}{3} \\cdot {}^2\\log 3 = 1 \\cdot a = a$."
+            },
+            {
+                level: "Sedang • Bentuk Aljabar 2 Variabel",
+                question: "Diketahui $^2\\log 3 = x$ dan $^2\\log 5 = y$. Nilai dari $^2\\log 45$ adalah ...",
+                options: ["$x + 2y$", "$2x + y$", "$x^2 + y$", "$2xy$", "$x + y^2$"],
+                answer: 1,
+                explanation: "$^2\\log 45 = {}^2\\log (9 \\times 5) = {}^2\\log 3^2 + {}^2\\log 5 = 2 \\cdot {}^2\\log 3 + {}^2\\log 5 = 2x + y$."
+            },
+            {
+                level: "Sulit • Perubahan Basis Aljabar",
+                question: "Diketahui $^5\\log 3 = p$ dan $^3\\log 4 = q$. Nilai dari $^4\\log 15$ adalah ...",
+                options: [
+                    "$\\frac{p + 1}{pq}$",
+                    "$\\frac{pq}{p + 1}$",
+                    "$\\frac{p + q}{pq}$",
+                    "$\\frac{q + 1}{pq}$",
+                    "$\\frac{pq}{q + 1}$"
+                ],
+                answer: 0,
+                explanation: "Ubah ke basis $3$: $^4\\log 15 = \\frac{^3\\log (3 \\times 5)}{^3\\log 4} = \\frac{^3\\log 3 + {}^3\\log 5}{^3\\log 4} = \\frac{1 + \\frac{1}{p}}{q} = \\frac{\\frac{p + 1}{p}}{q} = \\frac{p + 1}{pq}$."
+            },
+            {
+                level: "Sedang • Persamaan Linear Logaritma",
+                question: "Nilai $x$ yang memenuhi persamaan $^2\\log (3x - 5) = 4$ adalah ...",
+                options: ["$3$", "$5$", "$7$", "$9$", "$21$"],
+                answer: 2,
+                explanation: "$^2\\log (3x - 5) = {}^2\\log 2^4 \\implies 3x - 5 = 16 \\implies 3x = 21 \\implies x = 7$. Cek numerus: $3(7)-5 = 16 > 0$ (Memenuhi)."
+            },
+            {
+                level: "Sulit • Persamaan Kuadrat Logaritma",
+                question: "Himpunan penyelesaian dari persamaan $^5\\log (x^2 - 4x) = {}^5\\log 12$ adalah ...",
+                options: [
+                    "$\\{-6, 2\\}$",
+                    "$\\{-2, 6\\}$",
+                    "$\\{2, 6\\}$",
+                    "$\\{-6, -2\\}$",
+                    "$\\{6\\}$"
+                ],
+                answer: 1,
+                explanation: "$x^2 - 4x = 12 \\implies x^2 - 4x - 12 = 0 \\implies (x - 6)(x + 2) = 0$, sehingga $x = 6$ atau $x = -2$. Uji syarat numerus $x^2 - 4x > 0$: untuk $x = 6 \\implies 36 - 24 = 12 > 0$; untuk $x = -2 \\implies 4 - (-8) = 12 > 0$. Keduanya memenuhi."
+            },
+            {
+                level: "Sulit • Pertidaksamaan Logaritma",
+                question: "Nilai $x$ yang memenuhi pertidaksamaan $^2\\log (2x - 6) < 3$ adalah ...",
+                options: [
+                    "$x < 7$",
+                    "$x > 3$",
+                    "$3 < x < 7$",
+                    "$-3 < x < 7$",
+                    "$3 < x < 4$"
+                ],
+                answer: 2,
+                explanation: "1) Karena basis $a = 2 > 1$, tanda tetap: $^2\\log (2x - 6) < {}^2\\log 2^3 \\implies 2x - 6 < 8 \\implies 2x < 14 \\implies x < 7$. 2) Syarat numerus: $2x - 6 > 0 \\implies x > 3$. Irisan keduanya adalah $3 < x < 7$."
+            },
+            {
+                level: "Sulit • Aplikasi Pertumbuhan Bakteri",
+                question: "Pertumbuhan koloni bakteri mengikuti fungsi $P(t) = 100 \\cdot 2^t$, dengan $t$ adalah waktu dalam jam. Jika diketahui $^2\\log 5 \\approx 2,32$, waktu yang dibutuhkan agar jumlah bakteri mencapai $500$ adalah ...",
+                options: [
+                    "$1,32$ jam",
+                    "$2,32$ jam",
+                    "$2,50$ jam",
+                    "$3,32$ jam",
+                    "$5,00$ jam"
+                ],
+                answer: 1,
+                explanation: "Substitusikan $P(t) = 500$: $500 = 100 \\cdot 2^t \\implies 2^t = \\frac{500}{100} = 5$. Ubah ke bentuk logaritma: $t = {}^2\\log 5 \\approx 2,32$ jam."
+            }
+        ];
+
+        // ==========================================
+        // 3. STATE APLIKASI
+        // ==========================================
+        let currentTab = 0;
+        const visitedTabs = new Set([0]);
+        const userAnswers = new Array(quizData.length).fill(null);
+        const reflectionScales = { 1: null, 2: null };
+
+        // ==========================================
+        // 4. INISIALISASI SAAT HALAMAN DIMUAT
+        // ==========================================
+        document.addEventListener("DOMContentLoaded", () => {
+            renderExamples();
+            renderQuiz();
+            updateSimulator();
+            lucide.createIcons();
+            renderMath();
+        });
+
+        // Fungsi merender KaTeX pada seluruh dokumen atau elemen spesifik
+        function renderMath(element = document.body) {
+            if (typeof renderMathInElement === "function") {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // ==========================================
+        // 5. NAVIGASI TAB & PROGRES BELAJAR
+        // ==========================================
+        function switchTab(tabIndex) {
+            currentTab = tabIndex;
+            visitedTabs.add(tabIndex);
+
+            // Sembunyikan semua section, tampilkan yang dipilih
+            document.querySelectorAll('.tab-section').forEach((sec, idx) => {
+                if (idx === tabIndex) {
+                    sec.classList.remove('hidden');
+                } else {
+                    sec.classList.add('hidden');
+                }
+            });
+
+            // Perbarui tampilan tombol tab
+            document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+                const badge = btn.querySelector('span:first-child');
+                if (idx === tabIndex) {
+                    btn.className = "tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-indigo-900 shadow-sm";
+                    badge.className = "w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold";
+                } else {
+                    btn.className = "tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-indigo-100 hover:bg-white/10 transition-all";
+                    badge.className = visitedTabs.has(idx)
+                        ? "w-5 h-5 rounded-full bg-emerald-400/30 text-emerald-200 flex items-center justify-center text-xs font-bold"
+                        : "w-5 h-5 rounded-full bg-white/15 text-white flex items-center justify-center text-xs font-bold";
+                }
+            });
+
+            // Update progres bar
+            const percent = Math.round((visitedTabs.size / 5) * 100);
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-text').textContent = `${percent}% (${visitedTabs.size}/5 Bagian)`;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderMath();
+        }
+
+        // ==========================================
+        // 6. ACCORDION MATERI & SIMULATOR LOGARITMA
+        // ==========================================
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById(`icon-${id}`);
+            content.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        }
+
+        function updateSimulator() {
+            const a = parseFloat(document.getElementById('sim-a').value);
+            const b = parseFloat(document.getElementById('sim-b').value);
+            const c = parseFloat(document.getElementById('sim-c').value);
+            const output = document.getElementById('sim-output');
+
+            if (isNaN(a) || isNaN(b) || isNaN(c) || a <= 0 || a === 1 || b <= 0 || c <= 0) {
+                output.innerHTML = `
+                    <div class="text-amber-300 font-medium flex items-center gap-2">
+                        <span>⚠️ Syarat logaritma tidak terpenuhi! Pastikan basis $a > 0, a \\neq 1$ serta numerus $b > 0$ dan $c > 0$.</span>
+                    </div>
+                `;
+                renderMath(output);
+                return;
+            }
+
+            const logB = Math.log(b) / Math.log(a);
+            const logC = Math.log(c) / Math.log(a);
+            const logBC = Math.log(b * c) / Math.log(a);
+            const logBdivC = Math.log(b / c) / Math.log(a);
+
+            const fmt = (num) => Number.isInteger(num) ? num : num.toFixed(4);
+
+            output.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3 rounded-lg bg-indigo-950/70 border border-indigo-800">
+                        <span class="text-xs text-indigo-300 block">Nilai Dasar:</span>
+                        <div class="font-semibold text-white mt-0.5">$^{${a}}\\log ${b} = ${fmt(logB)}$</div>
+                        <div class="font-semibold text-white mt-0.5">$^{${a}}\\log ${c} = ${fmt(logC)}$</div>
+                    </div>
+                    <div class="p-3 rounded-lg bg-indigo-950/70 border border-indigo-800">
+                        <span class="text-xs text-sky-300 block">Uji Sifat 4 (Perkalian):</span>
+                        <div class="text-xs text-indigo-200 mt-0.5">$^{${a}}\\log (${b} \\times ${c}) = {}^{${a}}\\log ${b} + {}^{${a}}\\log ${c}$</div>
+                        <div class="font-bold text-sky-300 mt-1">$${fmt(logBC)} = ${fmt(logB)} + ${fmt(logC)}$</div>
+                    </div>
+                    <div class="p-3 rounded-lg bg-indigo-950/70 border border-indigo-800 sm:col-span-2">
+                        <span class="text-xs text-emerald-300 block">Uji Sifat 5 (Pembagian) & Sifat 10 (Eksponen-Log):</span>
+                        <div class="flex flex-col sm:flex-row sm:justify-between gap-2 mt-1 text-xs sm:text-sm">
+                            <span>$^{${a}}\\log (${b}/${c}) = ${fmt(logBdivC)}$</span>
+                            <span class="text-emerald-300 font-semibold">$${a}^{^{${a}}\\log ${b}} = ${b}$</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            renderMath(output);
+        }
+
+        // ==========================================
+        // 7. RENDER CONTOH SOAL
+        // ==========================================
+        function renderExamples() {
+            const container = document.getElementById('examples-container');
+            container.innerHTML = examplesData.map((item, idx) => `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">
+                                Contoh ${idx + 1} &bull; ${item.badge}
+                            </span>
+                        </div>
+                        <div class="text-slate-900 font-medium text-base leading-relaxed">
+                            ${item.question}
+                        </div>
+                        <div class="mt-4">
+                            <button onclick="toggleExample(${idx})" id="btn-ex-${idx}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs sm:text-sm transition-all">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                <span>Lihat Pembahasan</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="ans-ex-${idx}" class="hidden bg-slate-50 px-6 py-5 border-t border-slate-200/80">
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">Langkah Penyelesaian:</div>
+                        <div class="space-y-2 text-sm text-slate-700 leading-relaxed">
+                            ${item.steps.map(step => `<p>${step}</p>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleExample(idx) {
+            const ansBox = document.getElementById(`ans-ex-${idx}`);
+            const btn = document.getElementById(`btn-ex-${idx}`);
+            const isHidden = ansBox.classList.contains('hidden');
+
+            if (isHidden) {
+                ansBox.classList.remove('hidden');
+                btn.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4"></i><span>Sembunyikan Pembahasan</span>`;
+                renderMath(ansBox);
+            } else {
+                ansBox.classList.add('hidden');
+                btn.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i><span>Lihat Pembahasan</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 8. RENDER & LOGIKA KUIS (15 SOAL)
+        // ==========================================
+        const optionLetters = ['A', 'B', 'C', 'D', 'E'];
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = quizData.map((q, qIdx) => `
+                <div id="quiz-card-${qIdx}" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
+                            Soal ${qIdx + 1} dari 15
+                        </span>
+                        <span class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
+                            ${q.level}
+                        </span>
+                    </div>
+                    <div class="text-slate-900 font-medium text-base leading-relaxed mb-4">
+                        ${q.question}
+                    </div>
+                    <div class="space-y-2.5" id="options-q-${qIdx}">
+                        ${q.options.map((opt, optIdx) => `
+                            <button onclick="selectAnswer(${qIdx}, ${optIdx})" id="opt-${qIdx}-${optIdx}" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition-all flex items-center gap-3 group">
+                                <span class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-indigo-100 text-slate-700 group-hover:text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0 transition-colors">
+                                    ${optionLetters[optIdx]}
+                                </span>
+                                <span class="text-sm sm:text-base text-slate-800">${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="feedback-q-${qIdx}" class="hidden mt-4 p-4 rounded-xl text-sm leading-relaxed"></div>
+                </div>
+            `).join('');
+        }
+
+        function selectAnswer(qIdx, optIdx) {
+            // Cegah mengubah jawaban jika soal sudah dijawab
+            if (userAnswers[qIdx] !== null) return;
+
+            userAnswers[qIdx] = optIdx;
+            const questionObj = quizData[qIdx];
+            const isCorrect = optIdx === questionObj.answer;
+
+            // Nonaktifkan semua tombol opsi pada soal ini & warnai jawaban
+            questionObj.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-${qIdx}-${idx}`);
+                const badge = btn.querySelector('span:first-child');
+                btn.disabled = true;
+                btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/40');
+
+                if (idx === questionObj.answer) {
+                    btn.className = "w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/80 flex items-center gap-3";
+                    badge.className = "w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shrink-0";
+                } else if (idx === optIdx && !isCorrect) {
+                    btn.className = "w-full text-left p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50/80 flex items-center gap-3";
+                    badge.className = "w-8 h-8 rounded-lg bg-rose-600 text-white font-bold text-sm flex items-center justify-center shrink-0";
+                } else {
+                    btn.className = "w-full text-left p-3.5 rounded-xl border border-slate-200 opacity-60 flex items-center gap-3";
+                }
+            });
+
+            // Tampilkan umpan balik instan & pembahasan
+            const feedbackEl = document.getElementById(`feedback-q-${qIdx}`);
+            feedbackEl.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackEl.className = "mt-4 p-4 rounded-xl text-sm leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-900";
+                feedbackEl.innerHTML = `
+                    <div class="font-bold text-emerald-800 flex items-center gap-1.5 mb-1">
+                        <span>✅ Jawaban Kamu Benar!</span>
+                    </div>
+                    <p>${questionObj.explanation}</p>
+                `;
+            } else {
+                feedbackEl.className = "mt-4 p-4 rounded-xl text-sm leading-relaxed bg-rose-50 border border-rose-200 text-rose-900";
+                feedbackEl.innerHTML = `
+                    <div class="font-bold text-rose-800 flex items-center gap-1.5 mb-1">
+                        <span>❌ Kurang Tepat. Kunci Jawaban: ${optionLetters[questionObj.answer]}</span>
+                    </div>
+                    <p>${questionObj.explanation}</p>
+                `;
+            }
+
+            renderMath(feedbackEl);
+            updateQuizStats();
+        }
+
+        function updateQuizStats() {
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            const correctCount = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizData[idx].answer ? 1 : 0), 0);
+            const score = Math.round((correctCount / quizData.length) * 100);
+
+            document.getElementById('quiz-answered').textContent = answeredCount;
+            document.getElementById('quiz-score').textContent = score;
+
+            // Jika semua 15 soal sudah terjawab, tampilkan kartu rekap akhir
+            if (answeredCount === quizData.length) {
+                const summaryCard = document.getElementById('quiz-summary-card');
+                summaryCard.classList.remove('hidden');
+                document.getElementById('summary-final-score').textContent = score;
+                document.getElementById('summary-detail').textContent = `Kamu berhasil menjawab benar ${correctCount} dari 15 soal latihan.`;
+
+                let predicate = "Terus Berlatih!";
+                if (score >= 85) predicate = "Sangat Memuaskan! 🌟";
+                else if (score >= 70) predicate = "Bagus Sekali! 👍";
+                else if (score >= 55) predicate = "Cukup Baik, Ayo Tingkatkan! 💪";
+                document.getElementById('summary-predicate').textContent = predicate;
+
+                summaryCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function resetQuiz() {
+            userAnswers.fill(null);
+            document.getElementById('quiz-summary-card').classList.add('hidden');
+            renderQuiz();
+            updateQuizStats();
+            renderMath();
+            showToast("Latihan soal berhasil diulang dari awal.");
+        }
+
+        // ==========================================
+        // 9. LOGIKA REFLEKSI & EKSPOR LAPORAN
+        // ==========================================
+        function selectScale(questionNum, value) {
+            reflectionScales[questionNum] = value;
+            document.querySelectorAll(`.scale-btn-${questionNum}`).forEach((btn, idx) => {
+                if (idx + 1 === value) {
+                    btn.className = `scale-btn-${questionNum} w-11 h-11 rounded-xl border-2 border-indigo-600 bg-indigo-600 font-bold text-white shadow-sm transition-all`;
+                } else {
+                    btn.className = `scale-btn-${questionNum} w-11 h-11 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 hover:border-indigo-500 transition-all`;
+                }
+            });
+        }
+
+        function generateReflectionText() {
+            const nama = document.getElementById('ref-nama').value.trim() || "(Belum diisi)";
+            const kelas = document.getElementById('ref-kelas').value.trim() || "(Belum diisi)";
+            const s1 = reflectionScales[1] ? `${reflectionScales[1]} / 5` : "(Belum dipilih)";
+            const s2 = reflectionScales[2] ? `${reflectionScales[2]} / 5` : "(Belum dipilih)";
+            const q1 = document.getElementById('ref-q1').value.trim() || "-";
+            const q2 = document.getElementById('ref-q2').value.trim() || "-";
+            const q3 = document.getElementById('ref-q3').value.trim() || "-";
+
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            const correctCount = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizData[idx].answer ? 1 : 0), 0);
+            const score = Math.round((correctCount / quizData.length) * 100);
+
+            return [
+                "====================================================",
+                "LAPORAN HASIL BELAJAR & REFLEKSI - MATERI LOGARITMA",
+                "====================================================",
+                `Nama Siswa      : ${nama}`,
+                `Kelas / Absen   : ${kelas}`,
+                `Skor Latihan    : ${score} (Benar ${correctCount} dari ${quizData.length} soal, terjawab ${answeredCount}/15)`,
+                "----------------------------------------------------",
+                "CEK PEMAHAMAN DIRI (SKALA 1-5):",
+                `1. Hubungan Eksponen & Logaritma : ${s1}`,
+                `2. Penerapan Sifat & Persamaan   : ${s2}`,
+                "----------------------------------------------------",
+                "REFLEKSI PEMBELAJARAN:",
+                `1. Konsep/sifat yang paling mudah dikuasai:\n   ${q1}`,
+                `\n2. Bagian yang paling menantang:\n   ${q2}`,
+                `\n3. Kesimpulan penting pembelajaran:\n   ${q3}`,
+                "===================================================="
+            ].join("\n");
+        }
+
+        function copyReflection() {
+            const text = generateReflectionText();
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = text;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand("copy");
+                showToast("Hasil refleksi berhasil disalin ke clipboard!");
+            } catch (err) {
+                showToast("Gagal menyalin teks. Silakan gunakan tombol Unduh Laporan.");
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        function downloadReflection() {
+            const text = generateReflectionText();
+            const nama = (document.getElementById('ref-nama').value.trim() || "Siswa").replace(/\s+/g, "_");
+            const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Refleksi_Logaritma_${nama}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("File laporan (.txt) berhasil diunduh!");
+        }
+
+        // ==========================================
+        // 10. NOTIFIKASI TOAST SEDERHANA
+        // ==========================================
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = "bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 fade-in";
+            toast.innerHTML = `<span>✨</span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
+```
